@@ -6,9 +6,11 @@ github:
   branch_name: main
   tooling_branch_name: main
   user_or_org: ramona-oss
+noarch_platforms:
+  - linux_64
+  - win_64
 provider:
   linux_64: github_actions
-  osx_arm64: github_actions
   win_64: github_actions
 test: native_and_emulated
 upload_on_branch: main
