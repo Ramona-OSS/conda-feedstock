@@ -12,9 +12,13 @@ source:
   url: https://github.com/conda/conda/releases/download/${{ version }}/conda-${{ version }}.tar.gz
   sha256: ${{ sha256 }}
   target_directory: conda-src
+  patches:
+    - credential-free-cache-urls.patch
 
 build:
-  number: 0
+  number: 1
+  skip:
+    - target_platform not in ["linux-64", "osx-arm64", "win-64"]
   script:
     content:
       # Prevents issues like https://github.com/conda-forge/conda-feedstock/issues/280
