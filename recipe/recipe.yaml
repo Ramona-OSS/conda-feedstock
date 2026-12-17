@@ -12,9 +12,12 @@ source:
   url: https://github.com/conda/conda/releases/download/${{ version }}/conda-${{ version }}.tar.gz
   sha256: ${{ sha256 }}
   target_directory: conda-src
+  patches:
+    - credential-free-cache-urls.patch
 
 build:
-  number: 0
+  number: 1
+  noarch: python
   script:
     content:
       # Prevents issues like https://github.com/conda-forge/conda-feedstock/issues/280
@@ -37,17 +40,13 @@ build:
 
 requirements:
   build:
-    - if: build_platform != target_platform
-      then:
-        - python
-        - cross-python_${{ target_platform }}
     - if: win
       then:
         - m2-filesystem
         - m2-bash
         - m2-base
   host:
-    - python
+    - python ${{ python_min }}.*
     - pip
     - hatchling >=1.12.2
     - hatch-vcs >=0.2.0
@@ -62,10 +61,12 @@ requirements:
     - ruamel.yaml >=0.11.14,<0.20
     - tqdm >=4
   run:
+    - if: unix
+      then: __unix
+    - if: win
+      then: __win
     - archspec >=0.2.3
-    - if: match(python, "<3.14")
-      then:
-        - backports.zstd >=1.3.0
+    - backports.zstd >=1.3.0
     - boltons >=23.0.0
     - charset-normalizer
     - if: win
@@ -79,7 +80,7 @@ requirements:
     - platformdirs >=3.10.0
     - pluggy >=1.6.0
     - pycosat >=0.6.3
-    - python
+    - python >=${{ python_min }}
     - requests >=2.28.0,<3
     - ruamel.yaml >=0.11.14,<0.20
     - setuptools >=60.0.0
@@ -104,6 +105,9 @@ tests:
       imports:
         - conda
       pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "3.15.*"
   # TODO: Restore the conda-smithy downstream test after conda-forge packages
   # a rattler-build release containing
   # https://github.com/prefix-dev/rattler-build/pull/2751.
